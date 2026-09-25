@@ -9,6 +9,7 @@ This README is written for the intended completed scope of the project, includin
 - JWT-based authentication
 - Protected and public API routes
 - Create and list blog posts
+- Full-text search for posts using Elasticsearch
 - Filter published posts by category and tag
 - View authenticated user's draft posts
 - Update and delete posts
@@ -26,8 +27,10 @@ This README is written for the intended completed scope of the project, includin
 - Spring Web MVC
 - Spring Security
 - Spring Data JPA
+- Spring Data Elasticsearch
 - PostgreSQL
 - H2 Database
+- Elasticsearch
 - JWT (`jjwt`)
 - MapStruct
 - Lombok
@@ -60,6 +63,7 @@ src/main/java/com/example/The/blog/app
 ### Posts
 
 - List all published posts
+- Search posts by keyword (Full-text search in title and content)
 - Filter posts by `categoryId` and `tagId`
 - View current user's drafts
 - Create a post as draft or published
@@ -89,6 +93,7 @@ Public routes:
 
 - `POST /api/v1/auth/login`
 - `GET /api/v1/posts`
+- `GET /api/v1/posts/search`
 - `GET /api/v1/posts/{id}`
 - `GET /api/v1/categories`
 - `GET /api/v1/tags`
@@ -132,6 +137,7 @@ docker compose up -d
 This starts:
 
 - PostgreSQL on `localhost:5432`
+- Elasticsearch on `localhost:9200`
 - Adminer on `http://localhost:8888`
 
 ### 2. Run the Spring Boot app
@@ -193,6 +199,7 @@ Example response:
 ### Posts
 
 - `GET /api/v1/posts`
+- `GET /api/v1/posts/search?query={keyword}`
 - `GET /api/v1/posts?categoryId={uuid}`
 - `GET /api/v1/posts?tagId={uuid}`
 - `GET /api/v1/posts?categoryId={uuid}&tagId={uuid}`
