@@ -8,6 +8,7 @@ import com.example.The.blog.app.domain.dtos.PostDto;
 import com.example.The.blog.app.domain.dtos.UpdatePostRequestDto;
 import com.example.The.blog.app.domain.entities.Post;
 import com.example.The.blog.app.domain.entities.User;
+import com.example.The.blog.app.domain.documents.PostDocument;
 import com.example.The.blog.app.mappers.PostMapper;
 import com.example.The.blog.app.services.PostService;
 import com.example.The.blog.app.services.UserService;
@@ -37,8 +38,8 @@ public class PostController {
     }
 
     @GetMapping(path = "/drafts")
-    public ResponseEntity<List<PostDto>> getDrafts(@RequestAttribute UUID id){
-    User loggedInUser = userService.getUserById(id);
+    public ResponseEntity<List<PostDto>> getDrafts(@RequestAttribute("userId") UUID userId){
+    User loggedInUser = userService.getUserById(userId);
     List<Post> draftPosts = postService.getDraftPosts(loggedInUser);
     List<PostDto> postDtos=  draftPosts.stream().map(post -> postMapper.toDto(post)).toList();
     return ResponseEntity.ok(postDtos);
@@ -47,9 +48,9 @@ public class PostController {
     @PostMapping
     public ResponseEntity<PostDto> createPost(
             @Valid @RequestBody CreatePostDtos createPostDtos,
-            @RequestAttribute  UUID userid
+            @RequestAttribute("userId") UUID userId
     ){
-        User loggedInUser = userService.getUserById(userid);
+        User loggedInUser = userService.getUserById(userId);
       CreatePostRequest createPostRequest= postMapper.tocreatePostRequest(createPostDtos);
       Post createdPost = postService.createPost(loggedInUser,createPostRequest);
       PostDto createdPostDtos = postMapper.toDto(createdPost);
@@ -75,9 +76,15 @@ public class PostController {
         return ResponseEntity.ok(postDto);
     }
 
+    @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> deletePost(@PathVariable UUID id){
          postService.deletePost(id);
          return ResponseEntity.noContent().build();
     }
 
+    @GetMapping(path = "/search")
+    public ResponseEntity<List<PostDocument>> searchPosts(@RequestParam String query) {
+        List<PostDocument> searchResults = postService.searchPosts(query);
+        return ResponseEntity.ok(searchResults);
+    }
 }

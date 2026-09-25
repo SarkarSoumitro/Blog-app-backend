@@ -15,4 +15,5 @@ public interface PostService {
     Post updatePost (UUID id , UpdatePostRequest updatePostRequest);
     Post getPostById(UUID id);
     void deletePost(UUID id);
+    List<com.example.The.blog.app.domain.documents.PostDocument> searchPosts(String query);
 }

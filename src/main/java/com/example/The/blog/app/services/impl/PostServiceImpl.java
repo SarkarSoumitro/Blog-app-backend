@@ -11,6 +11,8 @@ import com.example.The.blog.app.repositories.PostRepository;
 import com.example.The.blog.app.services.CategoryService;
 import com.example.The.blog.app.services.PostService;
 import com.example.The.blog.app.services.TagService;
+import com.example.The.blog.app.repositories.search.PostSearchRepository;
+import com.example.The.blog.app.domain.documents.PostDocument;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final CategoryService categoryService;
     private final TagService tagService;
+    private final PostSearchRepository postSearchRepository;
     private static final int WORDS_PER_MINUTE = 200;
 
     @Override
@@ -72,7 +75,16 @@ public class PostServiceImpl implements PostService {
         Set<UUID> tagIds = createPostRequest.getTagIds();
         List<Tag> tags = tagService.getTagByIds(tagIds);
         newPost.setTags(new HashSet<>(tags));
-        return postRepository.save(newPost);
+        Post savedPost = postRepository.save(newPost);
+        
+        postSearchRepository.save(PostDocument.builder()
+                .id(savedPost.getId().toString())
+                .title(savedPost.getTitle())
+                .content(savedPost.getContent())
+                .status(savedPost.getStatus().name())
+                .build());
+                
+        return savedPost;
     }
 
     @Override
@@ -96,7 +108,16 @@ public class PostServiceImpl implements PostService {
             List<Tag> newTags = tagService.getTagByIds(updatePostRequestTagIds);
             ExistingPost.setTags(new HashSet<>(newTags));
         }
-        return postRepository.save(ExistingPost);
+        Post savedPost = postRepository.save(ExistingPost);
+        
+        postSearchRepository.save(PostDocument.builder()
+                .id(savedPost.getId().toString())
+                .title(savedPost.getTitle())
+                .content(savedPost.getContent())
+                .status(savedPost.getStatus().name())
+                .build());
+                
+        return savedPost;
     }
 
     @Override
@@ -108,6 +129,12 @@ public class PostServiceImpl implements PostService {
     public void deletePost(UUID id) {
         Post post = getPostById(id);
         postRepository.delete(post);
+        postSearchRepository.deleteById(id.toString());
+    }
+
+    @Override
+    public List<PostDocument> searchPosts(String query) {
+        return postSearchRepository.findByTitleContainingOrContentContaining(query, query);
     }
 
     private Integer calculateReadingTime(String content) {
