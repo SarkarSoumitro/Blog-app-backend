@@ -19,6 +19,7 @@ public interface PostMapper {
     @Mapping(target = "status", source = "status")
     PostDto toDto(Post post);
 
+    @Mapping(target = "tagIds", source = "tagId")
     CreatePostRequest tocreatePostRequest(CreatePostDtos dtos);
     UpdatePostRequest toUpdatePostRequest(UpdatePostRequestDto dto);
 }
